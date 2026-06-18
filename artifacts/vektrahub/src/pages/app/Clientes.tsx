@@ -47,7 +47,7 @@ export default function Clientes() {
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
-      <main className="ml-60 flex-1 p-6 overflow-auto">
+      <main className="md:ml-60 flex-1 p-6 pt-20 md:pt-6 overflow-auto">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>

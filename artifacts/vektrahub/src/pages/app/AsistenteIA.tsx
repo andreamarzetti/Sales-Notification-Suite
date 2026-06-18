@@ -61,7 +61,7 @@ export default function AsistenteIA() {
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
-      <main className="ml-60 flex-1 flex flex-col h-screen overflow-hidden">
+      <main className="md:ml-60 flex-1 flex flex-col h-screen overflow-hidden pt-14 md:pt-0">
         <div className="p-6 border-b border-border shrink-0">
           <h1 className="text-2xl font-bold">Asistente IA</h1>
           <p className="text-muted-foreground text-sm mt-0.5">

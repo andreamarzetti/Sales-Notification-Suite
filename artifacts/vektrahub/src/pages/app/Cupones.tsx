@@ -91,7 +91,7 @@ export default function Cupones() {
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       <AppSidebar />
-      <main className="flex-1 ml-60 p-8">
+      <main className="flex-1 md:ml-60 p-8 pt-20 md:pt-8">
         <div className="max-w-3xl">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">

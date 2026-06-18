@@ -1,1 +1,2 @@
 - [VektraHub entry point](vektrahub-entry-point.md) — main.tsx must import App (not AppLocal) or Clerk's Show throws "not within ClerkProvider".
+- [Responsive sidebar pattern](vektrahub-responsive-sidebar.md) — AppSidebar self-contains mobile state; all app pages need md:ml-60 + pt-20 md:pt-X.

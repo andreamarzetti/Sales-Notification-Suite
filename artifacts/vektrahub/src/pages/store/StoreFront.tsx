@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRoute } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Bot, X, Minus, Plus, Send, Sparkles, ChevronRight, AlertCircle } from "lucide-react";
+import { ShoppingCart, Bot, X, Minus, Plus, Send, Sparkles, ChevronRight, AlertCircle, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -90,7 +90,17 @@ function generateSmartReply(msg: string, products: Product[], store: StoreInfo):
   return `Tenemos ${products.length} productos desde $${minPrice.toLocaleString("es-AR")}. ¿Qué estás buscando?`;
 }
 
-function AIWidget({ store, products, slug }: { store: StoreInfo; products: Product[]; slug: string }) {
+function AIWidget({
+  store,
+  products,
+  slug,
+  hidden,
+}: {
+  store: StoreInfo;
+  products: Product[];
+  slug: string;
+  hidden: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([
@@ -105,12 +115,14 @@ function AIWidget({ store, products, slug }: { store: StoreInfo; products: Produ
   useEffect(() => {
     if (proactiveShown.current) return;
     const t = setTimeout(() => {
-      if (!open) { setProactiveVisible(true); proactiveShown.current = true; }
+      if (!open && !hidden) { setProactiveVisible(true); proactiveShown.current = true; }
     }, 30000);
     return () => clearTimeout(t);
-  }, [open]);
+  }, [open, hidden]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+  if (hidden) return null;
 
   function send(text?: string) {
     const msg = text ?? input;
@@ -132,7 +144,7 @@ function AIWidget({ store, products, slug }: { store: StoreInfo; products: Produ
             initial={{ opacity: 0, y: 8, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8 }}
-            className="fixed bottom-24 right-6 z-50 bg-card border border-primary/30 rounded-2xl shadow-2xl p-4 max-w-xs"
+            className="fixed bottom-24 right-6 z-40 bg-card border border-primary/30 rounded-2xl shadow-2xl p-4 max-w-xs"
           >
             <button onClick={() => setProactiveVisible(false)} className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
               <X className="h-3.5 w-3.5" />
@@ -153,7 +165,10 @@ function AIWidget({ store, products, slug }: { store: StoreInfo; products: Produ
         )}
       </AnimatePresence>
 
-      <button onClick={() => { setOpen(true); setProactiveVisible(false); }} className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-all z-50">
+      <button
+        onClick={() => { setOpen(true); setProactiveVisible(false); }}
+        className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-all z-40"
+      >
         <Bot className="h-6 w-6" />
       </button>
 
@@ -164,7 +179,7 @@ function AIWidget({ store, products, slug }: { store: StoreInfo; products: Produ
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 20 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="fixed bottom-24 right-6 w-[340px] bg-card border border-border rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden"
+            className="fixed bottom-24 right-6 w-[340px] bg-card border border-border rounded-2xl shadow-2xl z-40 flex flex-col overflow-hidden"
             style={{ height: 460 }}
           >
             <div className="flex items-center justify-between p-4 border-b border-border">
@@ -229,6 +244,7 @@ export default function StoreFront() {
   });
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutCart, setCheckoutCart] = useState<CartItem[]>([]);
   const [activeCategory, setActiveCategory] = useState("Todos");
 
   useEffect(() => {
@@ -258,10 +274,27 @@ export default function StoreFront() {
     setCart((c) => c.map((i) => i.product.id === id ? { ...i, quantity: i.quantity + delta } : i).filter((i) => i.quantity > 0));
   }
 
+  function buyNow(product: Product) {
+    const existing = cart.find((i) => i.product.id === product.id);
+    const buyCart: CartItem[] = existing ? cart : [...cart, { product, quantity: 1 }];
+    if (!existing) setCart(buyCart);
+    setCheckoutCart(buyCart);
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  }
+
+  function openFullCheckout() {
+    setCheckoutCart(cart);
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  }
+
   const cartTotal = cart.reduce((acc, i) => acc + i.product.price * i.quantity, 0);
   const cartCount = cart.reduce((acc, i) => acc + i.quantity, 0);
   const categories = ["Todos", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean) as string[]))];
   const filtered = activeCategory === "Todos" ? products : products.filter((p) => p.category === activeCategory);
+
+  const overlayOpen = cartOpen || checkoutOpen;
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -302,7 +335,7 @@ export default function StoreFront() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 pb-32">
+      <main className="max-w-5xl mx-auto px-4 py-6 pb-36">
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
           {categories.map((cat) => (
             <button
@@ -330,37 +363,46 @@ export default function StoreFront() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="bg-card border border-border rounded-xl overflow-hidden hover:border-primary/30 transition-colors group"
+                  className="bg-card border border-border rounded-xl overflow-hidden hover:border-primary/30 transition-colors group flex flex-col"
                 >
-                  <div className="w-full h-40 bg-muted/30 flex items-center justify-center text-4xl overflow-hidden">
+                  <div className="w-full h-40 bg-muted/30 flex items-center justify-center overflow-hidden">
                     {p.imageUrl ? (
                       <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
                     ) : (
                       <span className="text-5xl opacity-30">📦</span>
                     )}
                   </div>
-                  <div className="p-4">
-                    {p.category && <Badge variant="secondary" className="text-xs mb-2">{p.category}</Badge>}
+                  <div className="p-4 flex flex-col flex-1">
+                    {p.category && <Badge variant="secondary" className="text-xs mb-2 self-start">{p.category}</Badge>}
                     <h3 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">{p.name}</h3>
-                    {p.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{p.description}</p>}
-                    <div className="flex items-center justify-between mt-2">
-                      <span className="font-bold text-primary text-base">${p.price.toLocaleString("es-AR")}</span>
-                      {inCart ? (
-                        <div className="flex items-center gap-2">
-                          <button onClick={() => updateQty(p.id, -1)} className="w-7 h-7 rounded-full bg-muted flex items-center justify-center hover:bg-muted/70">
-                            <Minus className="h-3 w-3" />
+                    {p.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2 flex-1">{p.description}</p>}
+                    <div className="mt-auto">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="font-bold text-primary text-base">${p.price.toLocaleString("es-AR")}</span>
+                        {inCart ? (
+                          <div className="flex items-center gap-2">
+                            <button onClick={() => updateQty(p.id, -1)} className="w-7 h-7 rounded-full bg-muted flex items-center justify-center hover:bg-muted/70">
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="text-sm font-semibold w-5 text-center">{inCart.quantity}</span>
+                            <button onClick={() => addToCart(p)} className="w-7 h-7 rounded-full bg-primary flex items-center justify-center hover:bg-primary/80">
+                              <Plus className="h-3 w-3 text-primary-foreground" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button onClick={() => addToCart(p)} className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-muted text-muted-foreground rounded-lg hover:bg-muted/70 transition-colors">
+                            <ShoppingCart className="h-3 w-3" />
+                            Agregar
                           </button>
-                          <span className="text-sm font-semibold w-5 text-center">{inCart.quantity}</span>
-                          <button onClick={() => addToCart(p)} className="w-7 h-7 rounded-full bg-primary flex items-center justify-center hover:bg-primary/80">
-                            <Plus className="h-3 w-3 text-primary-foreground" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button onClick={() => addToCart(p)} className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors">
-                          <ShoppingCart className="h-3 w-3" />
-                          Agregar
-                        </button>
-                      )}
+                        )}
+                      </div>
+                      <button
+                        onClick={() => buyNow(p)}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+                      >
+                        <Zap className="h-3.5 w-3.5" />
+                        Comprar ahora
+                      </button>
                     </div>
                   </div>
                 </motion.div>
@@ -369,6 +411,21 @@ export default function StoreFront() {
           </div>
         )}
       </main>
+
+      {cartCount > 0 && !cartOpen && !checkoutOpen && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 p-4 bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none">
+          <Button
+            onClick={() => setCartOpen(true)}
+            className="pointer-events-auto w-full max-w-sm mx-auto flex items-center justify-between gap-2 bg-primary text-primary-foreground h-12 rounded-xl shadow-lg"
+          >
+            <div className="flex items-center gap-2">
+              <ShoppingCart className="h-4 w-4" />
+              <span className="font-semibold">Ver carrito ({cartCount})</span>
+            </div>
+            <span className="font-bold">${cartTotal.toLocaleString("es-AR")}</span>
+          </Button>
+        </div>
+      )}
 
       <AnimatePresence>
         {cartOpen && (
@@ -393,6 +450,9 @@ export default function StoreFront() {
                   <p className="text-muted-foreground text-sm text-center py-8">El carrito esta vacío</p>
                 ) : cart.map((item) => (
                   <div key={item.product.id} className="flex items-center gap-3 bg-muted/30 rounded-xl p-3">
+                    {item.product.imageUrl && (
+                      <img src={item.product.imageUrl} alt={item.product.name} className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                    )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.product.name}</p>
                       <p className="text-xs text-muted-foreground">${item.product.price.toLocaleString("es-AR")} c/u</p>
@@ -420,9 +480,10 @@ export default function StoreFront() {
                     <span className="font-bold text-lg">${cartTotal.toLocaleString("es-AR")}</span>
                   </div>
                   <Button
-                    className="w-full bg-primary text-primary-foreground gap-2"
-                    onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}
+                    className="w-full bg-primary text-primary-foreground gap-2 h-12"
+                    onClick={openFullCheckout}
                   >
+                    <Zap className="h-4 w-4" />
                     Finalizar pedido <ChevronRight className="h-4 w-4" />
                   </Button>
                   {store.whatsappNumber && (
@@ -442,17 +503,19 @@ export default function StoreFront() {
         )}
       </AnimatePresence>
 
-      {checkoutOpen && (
-        <Checkout
-          cart={cart}
-          store={store}
-          slug={slug}
-          onClose={() => setCheckoutOpen(false)}
-          onSuccess={() => { setCart([]); setCheckoutOpen(false); }}
-        />
-      )}
+      <AnimatePresence>
+        {checkoutOpen && (
+          <Checkout
+            cart={checkoutCart.length > 0 ? checkoutCart : cart}
+            store={store}
+            slug={slug}
+            onClose={() => setCheckoutOpen(false)}
+            onSuccess={() => { setCart([]); setCheckoutCart([]); setCheckoutOpen(false); }}
+          />
+        )}
+      </AnimatePresence>
 
-      <AIWidget store={store} products={products} slug={slug} />
+      <AIWidget store={store} products={products} slug={slug} hidden={overlayOpen} />
     </div>
   );
 }

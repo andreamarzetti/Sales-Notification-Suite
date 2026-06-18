@@ -22,7 +22,7 @@ export default function Perfil() {
     return (
       <div className="flex min-h-screen bg-background">
         <AppSidebar />
-        <main className="ml-60 flex-1 p-6"><Skeleton className="h-64 w-full max-w-xl rounded-xl" /></main>
+        <main className="md:ml-60 flex-1 p-6 pt-20 md:pt-6"><Skeleton className="h-64 w-full max-w-xl rounded-xl" /></main>
       </div>
     );
   }
@@ -40,7 +40,7 @@ export default function Perfil() {
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
-      <main className="ml-60 flex-1 p-6 overflow-auto">
+      <main className="md:ml-60 flex-1 p-6 pt-20 md:pt-6 overflow-auto">
         <div className="max-w-2xl mx-auto">
           <h1 className="text-2xl font-bold mb-6">Mi perfil</h1>
 

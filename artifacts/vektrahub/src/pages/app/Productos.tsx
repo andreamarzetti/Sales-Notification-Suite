@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { Plus, Search, Pencil, Trash2, Package, ToggleLeft, ToggleRight } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Package, ToggleLeft, ToggleRight, ImagePlus, Link as LinkIcon, X } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,89 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Product } from "@workspace/api-client-react";
 
 const EMPTY_FORM = { name: "", description: "", price: "", category: "", stock: "", imageUrl: "", active: true };
+
+function ImageUploader({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<"upload" | "url">("upload");
+
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (ev.target?.result) onChange(ev.target.result as string);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2 text-xs">
+        <button
+          type="button"
+          onClick={() => setMode("upload")}
+          className={`flex items-center gap-1 px-2.5 py-1 rounded-md border transition-colors ${mode === "upload" ? "bg-primary/10 text-primary border-primary/30" : "border-border text-muted-foreground hover:text-foreground"}`}
+        >
+          <ImagePlus className="h-3 w-3" /> Subir foto
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("url")}
+          className={`flex items-center gap-1 px-2.5 py-1 rounded-md border transition-colors ${mode === "url" ? "bg-primary/10 text-primary border-primary/30" : "border-border text-muted-foreground hover:text-foreground"}`}
+        >
+          <LinkIcon className="h-3 w-3" /> URL de imagen
+        </button>
+      </div>
+
+      {value && (
+        <div className="relative w-full h-36 rounded-lg overflow-hidden border border-border bg-muted/20">
+          <img src={value} alt="Vista previa" className="w-full h-full object-cover" />
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-background/80 flex items-center justify-center hover:bg-background"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+
+      {mode === "upload" ? (
+        <div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFile}
+          />
+          {!value && (
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="w-full h-24 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              <ImagePlus className="h-6 w-6" />
+              <span className="text-xs">Hacé clic para subir una imagen</span>
+            </button>
+          )}
+          {value && (
+            <Button type="button" variant="outline" size="sm" className="w-full gap-2" onClick={() => fileRef.current?.click()}>
+              <ImagePlus className="h-3.5 w-3.5" /> Cambiar imagen
+            </Button>
+          )}
+        </div>
+      ) : (
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="https://ejemplo.com/imagen.jpg"
+          className="text-sm"
+        />
+      )}
+    </div>
+  );
+}
 
 export default function Productos() {
   const [search, setSearch] = useState("");
@@ -71,7 +154,7 @@ export default function Productos() {
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
-      <main className="ml-60 flex-1 p-6 overflow-auto">
+      <main className="md:ml-60 flex-1 p-6 pt-20 md:pt-6 overflow-auto">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -114,30 +197,39 @@ export default function Productos() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className={`bg-card border rounded-xl p-4 ${p.active ? "border-border" : "border-border opacity-60"}`}
+                  className={`bg-card border rounded-xl overflow-hidden ${p.active ? "border-border" : "border-border opacity-60"}`}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">{p.name}</p>
-                      {p.category && <Badge variant="secondary" className="text-xs mt-1">{p.category}</Badge>}
-                    </div>
-                    <div className="flex gap-1 ml-2">
-                      <button onClick={() => openEdit(p)} className="p-1.5 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors">
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button onClick={() => deleteProduct({ id: p.id })} className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                  <div className="w-full h-32 bg-muted/30 flex items-center justify-center overflow-hidden">
+                    {p.imageUrl ? (
+                      <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-4xl opacity-20">📦</span>
+                    )}
                   </div>
-                  {p.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{p.description}</p>}
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-primary">${Number(p.price).toLocaleString("es-AR")}</span>
-                    <div className="flex items-center gap-2">
-                      {p.stock != null && <span className="text-xs text-muted-foreground">Stock: {p.stock}</span>}
-                      <span className={`text-xs ${p.active ? "text-green-400" : "text-muted-foreground"}`}>
-                        {p.active ? "Activo" : "Inactivo"}
-                      </span>
+                  <div className="p-4">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm truncate">{p.name}</p>
+                        {p.category && <Badge variant="secondary" className="text-xs mt-1">{p.category}</Badge>}
+                      </div>
+                      <div className="flex gap-1 ml-2">
+                        <button onClick={() => openEdit(p)} className="p-1.5 rounded-md hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors">
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button onClick={() => deleteProduct({ id: p.id })} className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    {p.description && <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{p.description}</p>}
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-primary">${Number(p.price).toLocaleString("es-AR")}</span>
+                      <div className="flex items-center gap-2">
+                        {p.stock != null && <span className="text-xs text-muted-foreground">Stock: {p.stock}</span>}
+                        <span className={`text-xs ${p.active ? "text-green-400" : "text-muted-foreground"}`}>
+                          {p.active ? "Activo" : "Inactivo"}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -148,11 +240,15 @@ export default function Productos() {
       </main>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-md bg-card border-border">
+        <DialogContent className="sm:max-w-md bg-card border-border max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editProduct ? "Editar producto" : "Nuevo producto"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label>Imagen del producto</Label>
+              <ImageUploader value={form.imageUrl} onChange={(url) => setForm(f => ({ ...f, imageUrl: url }))} />
+            </div>
             <div className="space-y-1.5">
               <Label>Nombre *</Label>
               <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ej: Milanesa napolitana" />
@@ -176,7 +272,7 @@ export default function Productos() {
               <Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Descripción del producto..." rows={2} />
             </div>
             <div className="flex items-center gap-3">
-              <button onClick={() => setForm(f => ({ ...f, active: !f.active }))} className="text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={() => setForm(f => ({ ...f, active: !f.active }))} className="text-muted-foreground hover:text-foreground">
                 {form.active ? <ToggleRight className="h-6 w-6 text-primary" /> : <ToggleLeft className="h-6 w-6" />}
               </button>
               <span className="text-sm">{form.active ? "Activo" : "Inactivo"}</span>
