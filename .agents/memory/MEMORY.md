@@ -1,0 +1,1 @@
+- [VektraHub entry point](vektrahub-entry-point.md) — main.tsx must import App (not AppLocal) or Clerk's Show throws "not within ClerkProvider".

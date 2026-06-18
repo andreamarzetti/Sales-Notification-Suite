@@ -1,0 +1,89 @@
+IMPORTANTE: Este proyecto será vendido como SaaS por suscripción mensual.
+
+No quiero una tienda individual. Quiero una plataforma donde múltiples negocios puedan registrarse y pagar mensualmente para usar el sistema.
+
+Mantener todo lo que ya existe actualmente.
+
+No eliminar:
+
+* Diseño actual.
+* IA actual.
+* Dashboard actual.
+* Funcionalidades existentes.
+* Base de datos existente.
+
+OBJETIVO:
+Convertir el proyecto en un SaaS comercial listo para vender.
+
+PLANES:
+
+PLAN EMPRENDEDOR
+
+* $19.000 por mes.
+* Hasta 100 productos.
+* Hasta 100 pedidos mensuales.
+* Panel administrativo.
+* Gestión de productos.
+* Gestión de pedidos.
+* Gestión de clientes.
+* Responsive.
+* Dominio gratuito del sistema.
+
+PLAN NEGOCIO
+
+* $39.000 por mes.
+* Productos ilimitados.
+* Pedidos ilimitados.
+* Dashboard avanzado.
+* Cupones.
+* Estadísticas.
+* Exportaciones Excel.
+* Dominio personalizado.
+* IA integrada.
+* Soporte prioritario.
+
+REQUISITOS DEL SISTEMA:
+
+1. Registro de nuevos clientes.
+2. Login.
+3. Recuperación de contraseña.
+4. Verificación de email.
+5. Eliminación de cuenta.
+6. Gestión de suscripciones.
+7. Control automático de planes.
+8. Bloqueo automático cuando expira la suscripción.
+9. Renovación automática.
+10. Multi-tenant real.
+11. Cada cliente debe tener su propia tienda independiente.
+12. Sistema preparado para cientos de clientes.
+
+PAGOS:
+
+* Integrar Mercado Pago para suscripciones.
+* Cobro mensual automático.
+* Estado de suscripción en base de datos.
+
+DOMINIOS:
+
+* Permitir dominio propio.
+* Permitir subdominios del sistema.
+
+Ejemplo:
+cliente1.miplataforma.com
+cliente2.miplataforma.com
+
+ESCALABILIDAD:
+
+* Optimizar base de datos.
+* Optimizar consultas.
+* Optimizar carga.
+
+DEPLOY:
+
+* Debe funcionar fuera de Replit.
+* Debe funcionar en Visual Studio Code.
+* Crear .env.example.
+* Documentar todas las variables.
+* Crear guía de despliegue paso a paso.
+
+REVISAR TODO EL PROYECTO ANTES DE MODIFICARLO Y CONSERVAR LAS FUNCIONALIDADES EXISTENTES.

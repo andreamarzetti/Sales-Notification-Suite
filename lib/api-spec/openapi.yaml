@@ -3,20 +3,39 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: VektraHub SaaS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile and onboarding
+  - name: businesses
+    description: Business management
+  - name: products
+    description: Product catalog management
+  - name: orders
+    description: Order management
+  - name: customers
+    description: Customer CRM
+  - name: dashboard
+    description: Dashboard stats and analytics
+  - name: chat
+    description: AI assistant chat
+  - name: admin
+    description: Admin panel operations
+  - name: notifications
+    description: WhatsApp and email notification settings
+  - name: billing
+    description: ARCA billing module and comprobantes
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,839 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile with role and business
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfileInput"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /me/onboard:
+    post:
+      operationId: onboardBusiness
+      tags: [users]
+      summary: Onboard a new business for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardInput"
+      responses:
+        "201":
+          description: Business created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard stats for the current business
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-orders:
+    get:
+      operationId: getRecentOrders
+      tags: [dashboard]
+      summary: Get recent orders for the current business
+      responses:
+        "200":
+          description: Recent orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /dashboard/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [dashboard]
+      summary: Get top selling products for the current business
+      responses:
+        "200":
+          description: Top products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductStat"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products for the current business
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders for the current business
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, confirmed, preparing, ready, delivered, cancelled]
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create a new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrder
+      tags: [orders]
+      summary: Update order status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List customers for the current business
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customers list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdate"
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      summary: Delete a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /chat:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to the AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /admin/businesses:
+    get:
+      operationId: adminListBusinesses
+      tags: [admin]
+      summary: Admin - list all businesses
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, suspended, trial]
+      responses:
+        "200":
+          description: All businesses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BusinessAdmin"
+
+  /admin/businesses/{id}:
+    patch:
+      operationId: adminUpdateBusiness
+      tags: [admin]
+      summary: Admin - update a business (activate, suspend, change plan)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessAdminUpdate"
+      responses:
+        "200":
+          description: Updated business
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessAdmin"
+
+  /admin/stats:
+    get:
+      operationId: adminGetStats
+      tags: [admin]
+      summary: Admin - platform-wide stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /store/{slug}:
+    get:
+      operationId: getStoreInfo
+      tags: [store]
+      summary: Get public store info
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Store info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreInfo"
+        "404":
+          description: Not found
+
+  /store/{slug}/products:
+    get:
+      operationId: listStoreProducts
+      tags: [store]
+      summary: Get public catalog
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /store/{slug}/orders:
+    post:
+      operationId: createStoreOrder
+      tags: [store]
+      summary: Create an order from the public store
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoreOrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreOrderResult"
+
+  /store/{slug}/chat:
+    post:
+      operationId: storeChat
+      tags: [store]
+      summary: AI chat for the public store
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /store/{slug}/validate-coupon:
+    post:
+      operationId: validateStoreCoupon
+      tags: [store]
+      summary: Validate a coupon
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateCouponInput"
+      responses:
+        "200":
+          description: Coupon result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponValidation"
+
+  /store/{slug}/mp/preference:
+    post:
+      operationId: createMpPreference
+      tags: [store]
+      summary: Create a Mercado Pago preference
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MpPreferenceInput"
+      responses:
+        "200":
+          description: MP preference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MpPreferenceResponse"
+
+  /me/business:
+    get:
+      operationId: getBusinessConfig
+      tags: [businesses]
+      summary: Get business configuration
+      responses:
+        "200":
+          description: Business config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessConfig"
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateBusinessConfig
+      tags: [businesses]
+      summary: Update business configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessConfigUpdate"
+      responses:
+        "200":
+          description: Updated config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessConfig"
+
+  /me/coupons:
+    get:
+      operationId: listCoupons
+      tags: [businesses]
+      summary: List coupons for the current business
+      responses:
+        "200":
+          description: Coupons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coupon"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createCoupon
+      tags: [businesses]
+      summary: Create a coupon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponInput"
+      responses:
+        "201":
+          description: Coupon created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+
+  /me/business/notifications:
+    get:
+      operationId: getNotificationSettings
+      tags: [notifications]
+      summary: Get notification settings for the current business
+      responses:
+        "200":
+          description: Notification settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+    patch:
+      operationId: updateNotificationSettings
+      tags: [notifications]
+      summary: Update notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+
+  /me/business/fiscal:
+    get:
+      operationId: getFiscalData
+      tags: [billing]
+      summary: Get ARCA/fiscal data for the current business
+      responses:
+        "200":
+          description: Fiscal data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FiscalData"
+    patch:
+      operationId: updateFiscalData
+      tags: [billing]
+      summary: Update ARCA/fiscal data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FiscalDataUpdate"
+      responses:
+        "200":
+          description: Updated fiscal data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FiscalData"
+
+  /billing/comprobantes:
+    get:
+      operationId: listComprobantes
+      tags: [billing]
+      summary: List comprobantes (invoices) for the current business
+      parameters:
+        - name: month
+          in: query
+          schema: { type: integer }
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [factura_a, factura_b, factura_c, nota_credito_a, nota_credito_b, nota_credito_c, recibo]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, emitido, anulado]
+      responses:
+        "200":
+          description: Comprobantes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comprobante"
+    post:
+      operationId: createComprobante
+      tags: [billing]
+      summary: Create a new comprobante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComprobanteInput"
+      responses:
+        "201":
+          description: Created comprobante
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comprobante"
+
+  /billing/comprobantes/export:
+    get:
+      operationId: exportComprobantes
+      tags: [billing]
+      summary: Export comprobantes as CSV or XLSX
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, xlsx]
+        - name: month
+          in: query
+          schema: { type: integer }
+        - name: year
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: File download
+
+  /billing/comprobantes/{id}:
+    patch:
+      operationId: updateComprobante
+      tags: [billing]
+      summary: Update a comprobante
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComprobanteUpdate"
+      responses:
+        "200":
+          description: Updated comprobante
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comprobante"
+
+  /billing/reports/monthly:
+    get:
+      operationId: getMonthlyReport
+      tags: [billing]
+      summary: Get monthly billing report for the year
+      parameters:
+        - name: year
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Monthly report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyReport"
+
+  /me/coupons/{id}:
+    patch:
+      operationId: updateCoupon
+      tags: [businesses]
+      summary: Update a coupon
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponUpdate"
+      responses:
+        "200":
+          description: Updated coupon
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+    delete:
+      operationId: deleteCoupon
+      tags: [businesses]
+      summary: Delete a coupon
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +886,713 @@ components:
       required:
         - status
 
+    UserProfile:
+      type: object
+      properties:
+        clerkId:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [client, admin]
+        business:
+          $ref: "#/components/schemas/Business"
+      required:
+        - clerkId
+        - email
+        - role
+
+    UserProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+
+    OnboardInput:
+      type: object
+      properties:
+        businessName:
+          type: string
+        sector:
+          type: string
+          enum: [restaurante, kiosco, dietetica, ferreteria, ropa, distribuidora, otro]
+        plan:
+          type: string
+          enum: [starter, pro]
+      required:
+        - businessName
+        - sector
+        - plan
+
+    Business:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sector:
+          type: string
+        plan:
+          type: string
+          enum: [starter, pro]
+        status:
+          type: string
+          enum: [active, suspended, trial]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - sector
+        - plan
+        - status
+
+    BusinessAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sector:
+          type: string
+        plan:
+          type: string
+          enum: [starter, pro]
+        status:
+          type: string
+          enum: [active, suspended, trial]
+        ownerEmail:
+          type: string
+        ownerName:
+          type: ["string", "null"]
+        productsCount:
+          type: integer
+        ordersCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - sector
+        - plan
+        - status
+        - ownerEmail
+        - productsCount
+        - ordersCount
+        - createdAt
+
+    BusinessAdminUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, suspended, trial]
+        plan:
+          type: string
+          enum: [starter, pro]
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        category:
+          type: ["string", "null"]
+        stock:
+          type: ["integer", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - price
+        - active
+        - createdAt
+
+    ProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        stock:
+          type: integer
+        imageUrl:
+          type: string
+        active:
+          type: boolean
+      required:
+        - name
+        - price
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        stock:
+          type: integer
+        imageUrl:
+          type: string
+        active:
+          type: boolean
+
+    ProductStat:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        totalSold:
+          type: integer
+        revenue:
+          type: number
+      required:
+        - id
+        - name
+        - totalSold
+        - revenue
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        customerName:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, preparing, ready, delivered, cancelled]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - customerName
+        - items
+        - total
+        - status
+        - createdAt
+
+    OrderItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+      required:
+        - productId
+        - productName
+        - quantity
+        - unitPrice
+
+    OrderInput:
+      type: object
+      properties:
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        notes:
+          type: string
+      required:
+        - customerName
+        - items
+
+    OrderUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, preparing, ready, delivered, cancelled]
+        notes:
+          type: string
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        totalOrders:
+          type: integer
+        totalSpent:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - totalOrders
+        - totalSpent
+        - createdAt
+
+    CustomerInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      required:
+        - name
+
+    CustomerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+
+    DashboardStats:
+      type: object
+      properties:
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        totalProducts:
+          type: integer
+        totalCustomers:
+          type: integer
+        ordersToday:
+          type: integer
+        revenueToday:
+          type: number
+        pendingOrders:
+          type: integer
+        newOrdersCount:
+          type: integer
+        growthPercent:
+          type: number
+      required:
+        - totalOrders
+        - totalRevenue
+        - totalProducts
+        - totalCustomers
+        - ordersToday
+        - revenueToday
+        - pendingOrders
+        - newOrdersCount
+        - growthPercent
+
+    ChatMessageInput:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatHistoryItem"
+      required:
+        - message
+
+    ChatHistoryItem:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+      required:
+        - role
+        - content
+
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - reply
+
+    AdminStats:
+      type: object
+      properties:
+        totalBusinesses:
+          type: integer
+        activeBusinesses:
+          type: integer
+        suspendedBusinesses:
+          type: integer
+        trialBusinesses:
+          type: integer
+        starterPlan:
+          type: integer
+        proPlan:
+          type: integer
+        newThisMonth:
+          type: integer
+      required:
+        - totalBusinesses
+        - activeBusinesses
+        - suspendedBusinesses
+        - trialBusinesses
+        - starterPlan
+        - proPlan
+        - newThisMonth
+
+    StoreInfo:
+      type: object
+      properties:
+        name: { type: string }
+        sector: { type: string }
+        whatsappNumber: { type: ["string", "null"] }
+        shippingCost: { type: ["number", "null"] }
+        cashDiscount: { type: ["integer", "null"] }
+        bankAlias: { type: ["string", "null"] }
+        bankHolder: { type: ["string", "null"] }
+        plan: { type: string }
+        hasMpEnabled: { type: boolean }
+      required: [name, sector, plan, hasMpEnabled]
+
+    StoreOrderInput:
+      type: object
+      properties:
+        customerName: { type: string }
+        customerPhone: { type: string }
+        customerEmail: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItem" }
+        deliveryType:
+          type: string
+          enum: [local, pickup, delivery]
+        deliveryAddress:
+          type: object
+          properties:
+            street: { type: string }
+            number: { type: string }
+            floor: { type: string }
+            apt: { type: string }
+            city: { type: string }
+            zip: { type: string }
+          required: [street, number, city]
+        paymentMethod:
+          type: string
+          enum: [cash, transfer, mercadopago, debit, credit]
+        couponCode: { type: string }
+        discountAmount: { type: number }
+        shippingAmount: { type: number }
+        needsInvoice: { type: boolean }
+        invoiceData:
+          type: object
+          properties:
+            razonSocial: { type: string }
+            cuit: { type: string }
+            address: { type: string }
+        notes: { type: string }
+      required: [customerName, customerPhone, items, deliveryType, paymentMethod]
+
+    StoreOrderResult:
+      type: object
+      properties:
+        id: { type: integer }
+        customerName: { type: string }
+        total: { type: number }
+        status: { type: string }
+        ownerWhatsappUrl: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, customerName, total, status, createdAt]
+
+    ValidateCouponInput:
+      type: object
+      properties:
+        code: { type: string }
+        subtotal: { type: number }
+      required: [code, subtotal]
+
+    MpPreferenceInput:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItem" }
+        backUrl: { type: string }
+      required: [items, backUrl]
+
+    CouponValidation:
+      type: object
+      properties:
+        valid: { type: boolean }
+        type:
+          type: string
+          enum: [percentage, fixed]
+        value: { type: number }
+        discountAmount: { type: number }
+        message: { type: string }
+      required: [valid, message]
+
+    MpPreferenceResponse:
+      type: object
+      properties:
+        initPoint: { type: string }
+        preferenceId: { type: string }
+      required: [initPoint, preferenceId]
+
+    BusinessConfig:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sector: { type: string }
+        plan: { type: string }
+        status: { type: string }
+        slug: { type: ["string", "null"] }
+        whatsappNumber: { type: ["string", "null"] }
+        shippingCost: { type: ["number", "null"] }
+        cashDiscount: { type: ["integer", "null"] }
+        bankAlias: { type: ["string", "null"] }
+        bankHolder: { type: ["string", "null"] }
+        hasMpToken: { type: boolean }
+      required: [id, name, sector, plan, status, hasMpToken]
+
+    BusinessConfigUpdate:
+      type: object
+      properties:
+        slug: { type: string }
+        whatsappNumber: { type: string }
+        shippingCost: { type: number }
+        cashDiscount: { type: integer }
+        bankAlias: { type: string }
+        bankHolder: { type: string }
+        mpAccessToken: { type: string }
+
+    Coupon:
+      type: object
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        type:
+          type: string
+          enum: [percentage, fixed]
+        value: { type: number }
+        active: { type: boolean }
+        maxUses: { type: ["integer", "null"] }
+        usedCount: { type: integer }
+        expiresAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, code, type, value, active, usedCount, createdAt]
+
+    CouponInput:
+      type: object
+      properties:
+        code: { type: string }
+        type:
+          type: string
+          enum: [percentage, fixed]
+        value: { type: number }
+        maxUses: { type: integer }
+        expiresAt: { type: string, format: date-time }
+      required: [code, type, value]
+
+    CouponUpdate:
+      type: object
+      properties:
+        code: { type: string }
+        type:
+          type: string
+          enum: [percentage, fixed]
+        value: { type: number }
+        active: { type: boolean }
+        maxUses: { type: integer }
+        expiresAt: { type: string, format: date-time }
+
+    NotificationSettings:
+      type: object
+      properties:
+        notifEnabled: { type: boolean }
+        notifChannel:
+          type: string
+          enum: [whatsapp, email, both, none]
+        notifEmail: { type: ["string", "null"] }
+        whatsappNumber: { type: ["string", "null"] }
+      required: [notifEnabled, notifChannel]
+
+    NotificationSettingsUpdate:
+      type: object
+      properties:
+        notifEnabled: { type: boolean }
+        notifChannel:
+          type: string
+          enum: [whatsapp, email, both, none]
+        notifEmail: { type: string }
+        whatsappNumber: { type: string }
+
+    FiscalData:
+      type: object
+      properties:
+        cuit: { type: ["string", "null"] }
+        razonSocial: { type: ["string", "null"] }
+        ivaCondition:
+          type: ["string", "null"]
+          enum: [responsable_inscripto, monotributista, exento, consumidor_final, null]
+        fiscalAddress: { type: ["string", "null"] }
+      required: [cuit, razonSocial, ivaCondition, fiscalAddress]
+
+    FiscalDataUpdate:
+      type: object
+      properties:
+        cuit: { type: string }
+        razonSocial: { type: string }
+        ivaCondition:
+          type: string
+          enum: [responsable_inscripto, monotributista, exento, consumidor_final]
+        fiscalAddress: { type: string }
+
+    Comprobante:
+      type: object
+      properties:
+        id: { type: integer }
+        businessId: { type: integer }
+        orderId: { type: ["integer", "null"] }
+        tipo:
+          type: string
+          enum: [factura_a, factura_b, factura_c, nota_credito_a, nota_credito_b, nota_credito_c, recibo]
+        nroComprobante: { type: ["string", "null"] }
+        customerName: { type: string }
+        customerCuit: { type: ["string", "null"] }
+        customerRazonSocial: { type: ["string", "null"] }
+        customerIvaCondition: { type: string }
+        customerAddress: { type: ["string", "null"] }
+        items: {}
+        subtotal: { type: number }
+        ivaAmount: { type: number }
+        total: { type: number }
+        status:
+          type: string
+          enum: [draft, emitido, anulado]
+        caeNumber: { type: ["string", "null"] }
+        caeExpiry: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, businessId, tipo, customerName, customerIvaCondition, subtotal, ivaAmount, total, status, createdAt]
+
+    ComprobanteInput:
+      type: object
+      properties:
+        orderId: { type: integer }
+        tipo:
+          type: string
+          enum: [factura_a, factura_b, factura_c, nota_credito_a, nota_credito_b, nota_credito_c, recibo]
+        nroComprobante: { type: string }
+        customerName: { type: string }
+        customerCuit: { type: string }
+        customerRazonSocial: { type: string }
+        customerIvaCondition: { type: string }
+        customerAddress: { type: string }
+        items: {}
+        subtotal: { type: number }
+        ivaAmount: { type: number }
+        total: { type: number }
+        notes: { type: string }
+      required: [customerName, items, subtotal, total]
+
+    ComprobanteUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, emitido, anulado]
+        nroComprobante: { type: string }
+        caeNumber: { type: string }
+        caeExpiry: { type: string, format: date-time }
+        notes: { type: string }
+
+    MonthlyReportMonth:
+      type: object
+      properties:
+        month: { type: integer }
+        monthName: { type: string }
+        ordersCount: { type: integer }
+        revenue: { type: number }
+        invoiced: { type: number }
+        ivaAmount: { type: number }
+        comprobantesCount: { type: integer }
+      required: [month, monthName, ordersCount, revenue, invoiced, ivaAmount, comprobantesCount]
+
+    MonthlyReport:
+      type: object
+      properties:
+        year: { type: integer }
+        months:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyReportMonth"
+        totals:
+          type: object
+          properties:
+            totalRevenue: { type: number }
+            totalInvoiced: { type: number }
+            totalIva: { type: number }
+            totalOrders: { type: integer }
+            totalComprobantes: { type: integer }
+          required: [totalRevenue, totalInvoiced, totalIva, totalOrders, totalComprobantes]
+      required: [year, months, totals]
