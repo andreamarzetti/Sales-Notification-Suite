@@ -12,6 +12,7 @@ import businessRouter from "./business";
 import couponsRouter from "./couponsRoute";
 import notificationsRouter from "./notifications";
 import billingRouter from "./billing";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(chatRouter);
 router.use(adminRouter);
 router.use(notificationsRouter);
 router.use(billingRouter);
+router.use(storageRouter);
 
 export default router;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShoppingCart, ChevronDown, MessageCircle } from "lucide-react";
+import { ShoppingCart, ChevronDown, MessageCircle, Printer, FileText } from "lucide-react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,11 @@ const NEXT_STATUS: Record<string, string> = {
   ready: "delivered",
 };
 
+const STATUS_LABEL_MAP: Record<string, string> = {
+  pending: "Pendiente", confirmed: "Confirmado", preparing: "Preparando",
+  ready: "Listo", delivered: "Entregado", cancelled: "Cancelado",
+};
+
 function buildWhatsappUrl(phone: string | null | undefined, order: any): string | null {
   if (!phone) return null;
   const cleaned = phone.replace(/\D/g, "");
@@ -52,6 +57,81 @@ function buildWhatsappUrl(phone: string | null | undefined, order: any): string 
     `*Total: $${parseFloat(order.total).toLocaleString("es-AR")}*\n\n` +
     `Cualquier consulta, no dudes en escribirnos. ¡Gracias por tu compra!`;
   return `https://wa.me/${cleaned}?text=${encodeURIComponent(msg)}`;
+}
+
+function printOrder(order: any) {
+  const items = (order.items as any[]) ?? [];
+  const itemsHtml = items.map((i: any) => `
+    <tr>
+      <td style="padding:8px 12px;border-bottom:1px solid #eee;">${i.productName}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:center;">${i.quantity}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;">$${(i.unitPrice).toLocaleString("es-AR")}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;">$${(i.unitPrice * i.quantity).toLocaleString("es-AR")}</td>
+    </tr>
+  `).join("");
+  const content = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedido #${order.id}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; color: #111; font-size: 14px; }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    .meta { color: #666; font-size: 12px; margin-bottom: 24px; }
+    .section { margin-bottom: 20px; }
+    .section h2 { font-size: 14px; font-weight: bold; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 8px 12px; background: #f5f5f5; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; border-top: 2px solid #111; padding-top: 12px; margin-top: 12px; }
+    .status { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #f0fdf4; color: #166534; font-size: 12px; font-weight: 600; }
+    @media print { body { margin: 20px; } }
+  </style>
+</head>
+<body>
+  <h1>Pedido #${order.id}</h1>
+  <p class="meta">
+    ${new Date(order.createdAt).toLocaleString("es-AR", { dateStyle: "full", timeStyle: "short" })} •
+    Estado: <span class="status">${STATUS_LABEL_MAP[order.status] ?? order.status}</span>
+  </p>
+
+  <div class="section">
+    <h2>Cliente</h2>
+    <p><strong>${order.customerName}</strong></p>
+    ${order.customerPhone ? `<p>Teléfono: ${order.customerPhone}</p>` : ""}
+    ${order.customerEmail ? `<p>Email: ${order.customerEmail}</p>` : ""}
+    ${order.notes ? `<p>Nota: ${order.notes}</p>` : ""}
+  </div>
+
+  <div class="section">
+    <h2>Productos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th style="text-align:center;">Cant.</th>
+          <th style="text-align:right;">P. unit.</th>
+          <th style="text-align:right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>${itemsHtml}</tbody>
+    </table>
+    <div class="total">
+      <span>Total</span>
+      <span>$${Number(order.total).toLocaleString("es-AR")}</span>
+    </div>
+  </div>
+
+  ${order.paymentMethod ? `<div class="section"><h2>Pago</h2><p>${order.paymentMethod}</p></div>` : ""}
+</body>
+</html>`;
+
+  const win = window.open("", "_blank");
+  if (!win) return;
+  win.document.write(content);
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 300);
 }
 
 export default function Pedidos() {
@@ -124,7 +204,7 @@ export default function Pedidos() {
                         <Badge className={STATUS_COLORS[order.status] ?? "bg-muted text-muted-foreground"}>
                           {statusLabel(order.status)}
                         </Badge>
-                        <span className="font-bold text-primary">${order.total.toLocaleString("es-AR")}</span>
+                        <span className="font-bold text-primary">${Number(order.total).toLocaleString("es-AR")}</span>
                       </div>
                     </div>
 
@@ -159,10 +239,28 @@ export default function Pedidos() {
                             className="gap-1.5 text-xs border-green-500/30 text-green-400 hover:bg-green-500/10 hover:text-green-300"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
-                            Contactar por WhatsApp
+                            WhatsApp
                           </Button>
                         </a>
                       )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="gap-1.5 text-xs"
+                        onClick={() => printOrder(order)}
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        Imprimir
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="gap-1.5 text-xs"
+                        onClick={() => printOrder(order)}
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        PDF
+                      </Button>
                       {order.status !== "cancelled" && order.status !== "delivered" && (
                         <Button
                           size="sm"

@@ -21,6 +21,8 @@ import Nosotros from "@/pages/marketing/Nosotros";
 import Funcionalidades from "@/pages/marketing/Funcionalidades";
 import CasosDeExito from "@/pages/marketing/CasosDeExito";
 import Templates from "@/pages/marketing/Templates";
+import Terminos from "@/pages/marketing/Terminos";
+import Privacidad from "@/pages/marketing/Privacidad";
 
 // App (client) pages
 import Dashboard from "@/pages/app/Dashboard";
@@ -271,6 +273,8 @@ function ClerkProviderWithRoutes() {
             <Route path="/faq" component={FAQ} />
             <Route path="/contacto" component={Contacto} />
             <Route path="/nosotros" component={Nosotros} />
+            <Route path="/terminos" component={Terminos} />
+            <Route path="/privacidad" component={Privacidad} />
 
             <Route component={NotFound} />
           </Switch>

@@ -1,0 +1,435 @@
+IMPORTANTE
+
+NO eliminar funcionalidades existentes.
+
+NO reconstruir el sistema desde cero.
+
+NO reemplazar tecnologías que ya funcionan.
+
+Mantener login, base de datos, IA, WhatsApp, tiendas, pedidos, carrito, checkout y todo lo que actualmente funciona.
+
+Antes de modificar cualquier funcionalidad, analizar el sistema actual y trabajar sobre la base existente.
+
+OBJETIVO
+
+Convertir Vektra Hub en una plataforma SaaS profesional lista para vender comercialmente a múltiples clientes.
+
+================================================
+
+PRIORIDAD 1 - CRÍTICO PARA LANZAMIENTO
+
+1. CARGA DE IMÁGENES
+
+Implementar:
+
+* Carga desde PC.
+* Carga desde celular.
+* Vista previa.
+* Imagen principal.
+* Varias imágenes por producto.
+* Optimización automática.
+* Almacenamiento persistente.
+
+Verificar que las imágenes permanezcan luego de reinicios y despliegues.
+
+---
+
+2. MERCADO PAGO REAL
+
+La integración actual es incompleta.
+
+Implementar:
+
+* Checkout oficial de Mercado Pago.
+* Confirmación automática.
+* Registro automático de pago.
+* Estado pagado.
+* Estado pendiente.
+* Estado rechazado.
+* Historial de pagos.
+
+Mantener también métodos manuales.
+
+---
+
+3. SUSCRIPCIONES SaaS
+
+Implementar:
+
+Estados:
+
+* Trial
+* Activa
+* Suspendida
+* Cancelada
+
+Flujo:
+
+* 14 días gratis.
+* Al finalizar la prueba suspender acceso.
+* No eliminar datos.
+* Mostrar pantalla de renovación.
+* Reactivar automáticamente al pagar.
+
+Planes:
+
+PRINCIPIANTE
+
+$19.000
+
+ESPECIALISTA
+
+$39.000
+
+Controlar acceso según plan.
+
+---
+
+4. RESPONSIVE
+
+Optimizar completamente:
+
+* Panel administrador.
+* Creación de tienda.
+* Gestión de pedidos.
+* Gestión de productos.
+* Estadísticas.
+* Configuración.
+
+Todo debe funcionar perfectamente en celular.
+
+================================================
+
+PRIORIDAD 2 - EXPERIENCIA DE COMPRA
+
+5. CHECKOUT PROFESIONAL
+
+Inspirado en plataformas modernas.
+
+PASO 1
+
+Datos
+
+* Nombre
+* Teléfono
+* Email
+* Observaciones
+
+PASO 2
+
+Entrega
+
+* Retiro
+* Envío
+
+PASO 3
+
+Pago
+
+Métodos configurables:
+
+* Efectivo
+* Transferencia
+* Mercado Pago
+* Tarjeta
+
+Si elige transferencia mostrar:
+
+* Alias
+* CBU
+* Titular
+* Instrucciones
+
+Si elige Mercado Pago:
+
+* Redireccionar al checkout oficial.
+
+PASO 4
+
+Resumen
+
+Mostrar:
+
+* Productos
+* Cantidades
+* Subtotal
+* Total
+* Método de entrega
+* Método de pago
+
+---
+
+6. CONFIGURACIÓN DE PAGOS DEL NEGOCIO
+
+Cada dueño debe poder configurar:
+
+* Alias
+* CBU
+* Titular
+* Mercado Pago
+* Datos bancarios
+* Métodos habilitados
+
+================================================
+
+PRIORIDAD 3 - PEDIDOS
+
+7. ESTADOS AUTOMÁTICOS
+
+Implementar:
+
+* Pendiente
+* Pagado
+* Preparando
+* Listo
+* Entregado
+* Cancelado
+
+Mostrar estados también al cliente.
+
+Agregar notificaciones automáticas:
+
+* WhatsApp
+* Email
+
+---
+
+8. IMPRESIÓN
+
+Desde cada pedido:
+
+* Imprimir pedido.
+* Descargar PDF.
+* Imprimir factura.
+* Descargar factura PDF.
+
+================================================
+
+PRIORIDAD 4 - FACTURACIÓN
+
+9. FACTURACIÓN ARCA
+
+Implementar:
+
+* Facturas.
+* Notas de crédito.
+* Historial fiscal.
+* Vinculación pedido-factura.
+
+Permitir:
+
+* Crear factura.
+* Descargar PDF.
+* Imprimir PDF.
+* Emitir desde pedido.
+
+================================================
+
+PRIORIDAD 5 - TIENDAS MÁS PROFESIONALES
+
+10. DISEÑO
+
+Mejorar diseño visual.
+
+Agregar:
+
+* Banner principal.
+* Logo.
+* Productos destacados.
+* Categorías visuales.
+* Footer profesional.
+* Diseño moderno.
+
+---
+
+11. PERSONALIZACIÓN
+
+El dueño debe poder elegir:
+
+* Colores.
+* Logo.
+* Banner.
+* Tipografía.
+
+---
+
+12. PLANTILLAS
+
+Crear plantillas:
+
+* Minimalista.
+* Moderna.
+* Tecnología.
+* Restaurante.
+* Moda.
+* Belleza.
+* Deportes.
+
+================================================
+
+PRIORIDAD 6 - REDES SOCIALES
+
+13. REDES DEL NEGOCIO
+
+Permitir configurar:
+
+* Instagram.
+* Facebook.
+* TikTok.
+* WhatsApp.
+* Email.
+* Sitio web.
+
+Mostrar automáticamente en la tienda.
+
+================================================
+
+PRIORIDAD 7 - SEO
+
+14. SEO COMPLETO
+
+Implementar:
+
+* Meta título.
+* Meta descripción.
+* Open Graph.
+* Sitemap.
+* Robots.
+* Schema.org.
+* Vista previa para redes sociales.
+
+Optimizar para posicionamiento en Google.
+
+================================================
+
+PRIORIDAD 8 - IA INTELIGENTE
+
+15. IA ORIENTADA AL CLIENTE
+
+La IA NO debe enfocarse solamente en el panel administrador.
+
+Debe funcionar principalmente para los clientes de cada tienda.
+
+La IA debe responder utilizando:
+
+* Productos.
+* Categorías.
+* Precios.
+* Descripciones.
+* Stock.
+* Información del negocio.
+
+Funciones:
+
+* Recomendaciones.
+* Comparaciones.
+* Sugerencias.
+* Productos relacionados.
+* Respuestas automáticas.
+
+Ejemplos:
+
+Dietética:
+
+"Quiero ganar músculo"
+
+Ropa:
+
+"Busco algo para invierno"
+
+Tecnología:
+
+"Qué notebook me recomendás"
+
+La IA debe responder usando información real del catálogo de esa tienda.
+
+Preparar arquitectura para RAG (Retrieval Augmented Generation).
+
+================================================
+
+PRIORIDAD 9 - BRANDING
+
+16. VEKTRA HUB
+
+Reemplazar elementos genéricos.
+
+Implementar:
+
+* Logo Vektra Hub.
+* Emails Vektra Hub.
+* Plantillas HTML profesionales.
+* Correos personalizados.
+
+Ejemplo:
+
+Código de acceso - Vektra Hub
+
+---
+
+17. INFORMACIÓN CORPORATIVA
+
+Configurar:
+
+WhatsApp:
+1122631648
+
+Instagram:
+vektra_tech
+
+Email:
+[contacto@vektra-tech.com](mailto:contacto@vektra-tech.com)
+
+Crear:
+
+* Contacto.
+* Soporte.
+* Términos y condiciones.
+* Política de privacidad.
+
+================================================
+
+PRIORIDAD 10 - PREPARACIÓN COMERCIAL
+
+18. SUBDOMINIOS
+
+Implementar soporte para:
+
+cliente1.vektra-tech.com
+cliente2.vektra-tech.com
+cliente3.vektra-tech.com
+
+Cada cliente debe tener su propia tienda aislada.
+
+---
+
+19. DOMINIOS PERSONALIZADOS
+
+Permitir:
+
+mitienda.com
+
+mimarca.com.ar
+
+para clientes premium.
+
+================================================
+
+20. INFORME FINAL
+
+Generar un informe detallado indicando:
+
+* Qué funcionalidades están terminadas.
+* Qué funcionalidades faltan.
+* Qué riesgos existen.
+* Qué falta para producción.
+* Qué falta para comenzar a vender comercialmente.
+
+NO eliminar funcionalidades existentes.
+
+NO romper login.
+
+NO romper base de datos.
+
+NO romper tiendas existentes.
+
+Trabajar sobre la arquitectura actual.

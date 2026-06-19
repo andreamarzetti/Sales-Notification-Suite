@@ -164,6 +164,14 @@ router.get("/store/:slug", async (req, res) => {
       bankHolder: biz.bankHolder,
       plan: biz.plan,
       hasMpEnabled: !!biz.mpAccessToken,
+      logoUrl: biz.logoUrl ?? null,
+      bannerUrl: biz.bannerUrl ?? null,
+      accentColor: biz.accentColor ?? "#00d488",
+      instagram: biz.instagram ?? null,
+      facebook: biz.facebook ?? null,
+      tiktok: biz.tiktok ?? null,
+      website: biz.website ?? null,
+      storeDescription: biz.storeDescription ?? null,
     });
   } catch (err) {
     req.log.error({ err }, "Error en GET /store/:slug");

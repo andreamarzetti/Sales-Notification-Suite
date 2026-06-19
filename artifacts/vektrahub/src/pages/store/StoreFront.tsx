@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useRoute } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, Bot, X, Minus, Plus, Send, Sparkles, ChevronRight, AlertCircle, Zap } from "lucide-react";
+import {
+  ShoppingCart, Bot, X, Minus, Plus, Send, Sparkles, ChevronRight,
+  AlertCircle, Zap, Instagram, Facebook, Globe, Store,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +31,14 @@ type StoreInfo = {
   bankHolder: string | null;
   plan: string;
   hasMpEnabled: boolean;
+  logoUrl: string | null;
+  bannerUrl: string | null;
+  accentColor: string;
+  instagram: string | null;
+  facebook: string | null;
+  tiktok: string | null;
+  website: string | null;
+  storeDescription: string | null;
 };
 
 type CartItem = { product: Product; quantity: number };
@@ -63,7 +74,6 @@ function generateSmartReply(msg: string, products: Product[], store: StoreInfo):
     }
     return `Con ese presupuesto los más económicos empiezan en $${minPrice.toLocaleString("es-AR")}. ¿Querés ver las opciones?`;
   }
-
   if (m.includes("económic") || m.includes("barato") || m.includes("accesible")) {
     const cheap = [...products].sort((a, b) => a.price - b.price).slice(0, 3);
     return `Los más económicos: ${cheap.map((p) => `${p.name} ($${p.price.toLocaleString("es-AR")})`).join(", ")}. ¿Te interesa alguno?`;
@@ -82,25 +92,13 @@ function generateSmartReply(msg: string, products: Product[], store: StoreInfo):
     methods.push("débito y crédito");
     return `Aceptamos: ${methods.join(", ")}. ${store.cashDiscount ? `¡Con efectivo tenés ${store.cashDiscount}% de descuento!` : ""} ¿Cómo preferís pagar?`;
   }
-
   const words = m.split(/\s+/).filter((w) => w.length > 3);
   const match = products.find((p) => words.some((w) => p.name.toLowerCase().includes(w) || (p.category ?? "").toLowerCase().includes(w)));
   if (match) return `${match.name} cuesta $${match.price.toLocaleString("es-AR")}. ${match.description ?? ""} ¿Lo agregás al carrito?`;
-
   return `Tenemos ${products.length} productos desde $${minPrice.toLocaleString("es-AR")}. ¿Qué estás buscando?`;
 }
 
-function AIWidget({
-  store,
-  products,
-  slug,
-  hidden,
-}: {
-  store: StoreInfo;
-  products: Product[];
-  slug: string;
-  hidden: boolean;
-}) {
+function AIWidget({ store, products, slug, hidden }: { store: StoreInfo; products: Product[]; slug: string; hidden: boolean }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([
@@ -253,7 +251,13 @@ export default function StoreFront() {
       fetch(`/api/store/${slug}`).then((r) => r.ok ? r.json() : Promise.reject(r.status)),
       fetch(`/api/store/${slug}/products`).then((r) => r.ok ? r.json() : []),
     ])
-      .then(([info, prods]) => { setStore(info); setProducts(prods); })
+      .then(([info, prods]) => {
+        setStore(info);
+        setProducts(prods);
+        document.title = `${info.name} — Tienda Online`;
+        const metaDesc = document.querySelector('meta[name="description"]');
+        if (metaDesc) metaDesc.setAttribute("content", info.storeDescription ?? `Comprá en ${info.name} — catálogo online con los mejores productos.`);
+      })
       .catch((e) => { if (e === 404) setNotFound(true); })
       .finally(() => setLoading(false));
   }, [slug]);
@@ -293,8 +297,9 @@ export default function StoreFront() {
   const cartCount = cart.reduce((acc, i) => acc + i.quantity, 0);
   const categories = ["Todos", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean) as string[]))];
   const filtered = activeCategory === "Todos" ? products : products.filter((p) => p.category === activeCategory);
-
   const overlayOpen = cartOpen || checkoutOpen;
+
+  const hasSocials = store && (store.instagram || store.facebook || store.tiktok || store.website || store.whatsappNumber);
 
   if (loading) return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -314,11 +319,37 @@ export default function StoreFront() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Banner */}
+      {store.bannerUrl && (
+        <div className="w-full h-48 sm:h-64 overflow-hidden relative">
+          <img
+            src={store.bannerUrl.startsWith("/objects/") ? `/api/storage${store.bannerUrl}` : store.bannerUrl}
+            alt={`Banner de ${store.name}`}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/80" />
+        </div>
+      )}
+
+      {/* Header */}
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b border-border">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="font-bold text-lg leading-tight">{store.name}</h1>
-            <p className="text-xs text-muted-foreground capitalize">{store.sector}</p>
+          <div className="flex items-center gap-3">
+            {store.logoUrl ? (
+              <img
+                src={store.logoUrl.startsWith("/objects/") ? `/api/storage${store.logoUrl}` : store.logoUrl}
+                alt={`Logo de ${store.name}`}
+                className="w-10 h-10 rounded-xl object-cover border border-border"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                <Store className="h-5 w-5 text-primary" />
+              </div>
+            )}
+            <div>
+              <h1 className="font-bold text-lg leading-tight">{store.name}</h1>
+              <p className="text-xs text-muted-foreground capitalize">{store.sector}</p>
+            </div>
           </div>
           <button
             onClick={() => setCartOpen(true)}
@@ -335,28 +366,41 @@ export default function StoreFront() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 pb-36">
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${activeCategory === cat ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
-            >
-              {cat}
-            </button>
-          ))}
+      {/* Store description */}
+      {store.storeDescription && (
+        <div className="max-w-5xl mx-auto px-4 pt-4">
+          <p className="text-sm text-muted-foreground">{store.storeDescription}</p>
         </div>
+      )}
+
+      <main className="max-w-5xl mx-auto px-4 py-6 pb-36">
+        {/* Category filters */}
+        {categories.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${activeCategory === cat ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         {products.length === 0 ? (
           <div className="text-center py-20 text-muted-foreground">
-            <p className="text-lg font-medium mb-1">Catalogo en construccion</p>
-            <p className="text-sm">El negocio todavia no cargó productos.</p>
+            <p className="text-lg font-medium mb-1">Catálogo en construcción</p>
+            <p className="text-sm">El negocio todavía no cargó productos.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((p, i) => {
               const inCart = cart.find((c) => c.product.id === p.id);
+              const imgSrc = p.imageUrl
+                ? (p.imageUrl.startsWith("/objects/") ? `/api/storage${p.imageUrl}` : p.imageUrl)
+                : null;
               return (
                 <motion.div
                   key={p.id}
@@ -365,9 +409,9 @@ export default function StoreFront() {
                   transition={{ delay: i * 0.05 }}
                   className="bg-card border border-border rounded-xl overflow-hidden hover:border-primary/30 transition-colors group flex flex-col"
                 >
-                  <div className="w-full h-40 bg-muted/30 flex items-center justify-center overflow-hidden">
-                    {p.imageUrl ? (
-                      <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                  <div className="w-full h-44 bg-muted/30 flex items-center justify-center overflow-hidden">
+                    {imgSrc ? (
+                      <img src={imgSrc} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     ) : (
                       <span className="text-5xl opacity-30">📦</span>
                     )}
@@ -376,9 +420,20 @@ export default function StoreFront() {
                     {p.category && <Badge variant="secondary" className="text-xs mb-2 self-start">{p.category}</Badge>}
                     <h3 className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">{p.name}</h3>
                     {p.description && <p className="text-xs text-muted-foreground mb-3 line-clamp-2 flex-1">{p.description}</p>}
+                    {p.stock !== null && p.stock <= 5 && p.stock > 0 && (
+                      <p className="text-xs text-orange-400 mb-2">¡Solo {p.stock} disponibles!</p>
+                    )}
+                    {p.stock === 0 && (
+                      <Badge variant="secondary" className="text-xs mb-2 self-start text-muted-foreground">Sin stock</Badge>
+                    )}
                     <div className="mt-auto">
                       <div className="flex items-center justify-between mb-3">
-                        <span className="font-bold text-primary text-base">${p.price.toLocaleString("es-AR")}</span>
+                        <div>
+                          <span className="font-bold text-primary text-base">${p.price.toLocaleString("es-AR")}</span>
+                          {store.cashDiscount && (
+                            <span className="ml-2 text-xs text-green-400">{store.cashDiscount}% efectivo</span>
+                          )}
+                        </div>
                         {inCart ? (
                           <div className="flex items-center gap-2">
                             <button onClick={() => updateQty(p.id, -1)} className="w-7 h-7 rounded-full bg-muted flex items-center justify-center hover:bg-muted/70">
@@ -390,7 +445,7 @@ export default function StoreFront() {
                             </button>
                           </div>
                         ) : (
-                          <button onClick={() => addToCart(p)} className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-muted text-muted-foreground rounded-lg hover:bg-muted/70 transition-colors">
+                          <button onClick={() => addToCart(p)} disabled={p.stock === 0} className="flex items-center gap-1.5 text-xs px-3 py-1.5 bg-muted text-muted-foreground rounded-lg hover:bg-muted/70 transition-colors disabled:opacity-50">
                             <ShoppingCart className="h-3 w-3" />
                             Agregar
                           </button>
@@ -398,7 +453,8 @@ export default function StoreFront() {
                       </div>
                       <button
                         onClick={() => buyNow(p)}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+                        disabled={p.stock === 0}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                       >
                         <Zap className="h-3.5 w-3.5" />
                         Comprar ahora
@@ -412,6 +468,74 @@ export default function StoreFront() {
         )}
       </main>
 
+      {/* Footer with social links */}
+      <footer className="border-t border-border bg-card/50 mt-8">
+        <div className="max-w-5xl mx-auto px-4 py-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              {store.logoUrl ? (
+                <img
+                  src={store.logoUrl.startsWith("/objects/") ? `/api/storage${store.logoUrl}` : store.logoUrl}
+                  alt={store.name}
+                  className="w-8 h-8 rounded-lg object-cover"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                  <Store className="h-4 w-4 text-primary" />
+                </div>
+              )}
+              <div>
+                <p className="font-semibold text-sm">{store.name}</p>
+                <p className="text-xs text-muted-foreground">Tienda online</p>
+              </div>
+            </div>
+            {hasSocials && (
+              <div className="flex items-center gap-3">
+                {store.instagram && (
+                  <a href={`https://instagram.com/${store.instagram.replace("@", "")}`} target="_blank" rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors">
+                    <Instagram className="h-4 w-4" />
+                  </a>
+                )}
+                {store.facebook && (
+                  <a href={`https://facebook.com/${store.facebook.replace("@", "")}`} target="_blank" rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors">
+                    <Facebook className="h-4 w-4" />
+                  </a>
+                )}
+                {store.tiktok && (
+                  <a href={`https://tiktok.com/@${store.tiktok.replace("@", "")}`} target="_blank" rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V9.49a8.27 8.27 0 004.83 1.55V7.59a4.85 4.85 0 01-1.06-.9z"/></svg>
+                  </a>
+                )}
+                {store.website && (
+                  <a href={store.website.startsWith("http") ? store.website : `https://${store.website}`} target="_blank" rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors">
+                    <Globe className="h-4 w-4" />
+                  </a>
+                )}
+                {store.whatsappNumber && (
+                  <a href={`https://wa.me/${store.whatsappNumber.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-green-400 hover:border-green-500/50 transition-colors">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="mt-6 pt-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              © {new Date().getFullYear()} {store.name}. Todos los derechos reservados.
+            </p>
+            <a href="/" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+              Potenciado por <span className="text-primary font-medium">VektraHub</span>
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Floating cart bar */}
       {cartCount > 0 && !cartOpen && !checkoutOpen && (
         <div className="fixed bottom-0 left-0 right-0 z-30 p-4 bg-gradient-to-t from-background via-background/95 to-transparent pointer-events-none">
           <Button
@@ -427,6 +551,7 @@ export default function StoreFront() {
         </div>
       )}
 
+      {/* Cart drawer */}
       <AnimatePresence>
         {cartOpen && (
           <>
@@ -447,30 +572,35 @@ export default function StoreFront() {
 
               <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {cart.length === 0 ? (
-                  <p className="text-muted-foreground text-sm text-center py-8">El carrito esta vacío</p>
-                ) : cart.map((item) => (
-                  <div key={item.product.id} className="flex items-center gap-3 bg-muted/30 rounded-xl p-3">
-                    {item.product.imageUrl && (
-                      <img src={item.product.imageUrl} alt={item.product.name} className="w-12 h-12 rounded-lg object-cover shrink-0" />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{item.product.name}</p>
-                      <p className="text-xs text-muted-foreground">${item.product.price.toLocaleString("es-AR")} c/u</p>
+                  <p className="text-muted-foreground text-sm text-center py-8">El carrito está vacío</p>
+                ) : cart.map((item) => {
+                  const imgSrc = item.product.imageUrl
+                    ? (item.product.imageUrl.startsWith("/objects/") ? `/api/storage${item.product.imageUrl}` : item.product.imageUrl)
+                    : null;
+                  return (
+                    <div key={item.product.id} className="flex items-center gap-3 bg-muted/30 rounded-xl p-3">
+                      {imgSrc && (
+                        <img src={imgSrc} alt={item.product.name} className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{item.product.name}</p>
+                        <p className="text-xs text-muted-foreground">${item.product.price.toLocaleString("es-AR")} c/u</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button onClick={() => updateQty(item.product.id, -1)} className="w-6 h-6 rounded-full bg-muted flex items-center justify-center hover:bg-muted/70">
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="text-sm font-medium w-4 text-center">{item.quantity}</span>
+                        <button onClick={() => addToCart(item.product)} className="w-6 h-6 rounded-full bg-primary flex items-center justify-center hover:bg-primary/80">
+                          <Plus className="h-3 w-3 text-primary-foreground" />
+                        </button>
+                      </div>
+                      <p className="text-sm font-bold text-primary shrink-0 w-20 text-right">
+                        ${(item.product.price * item.quantity).toLocaleString("es-AR")}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button onClick={() => updateQty(item.product.id, -1)} className="w-6 h-6 rounded-full bg-muted flex items-center justify-center hover:bg-muted/70">
-                        <Minus className="h-3 w-3" />
-                      </button>
-                      <span className="text-sm font-medium w-4 text-center">{item.quantity}</span>
-                      <button onClick={() => addToCart(item.product)} className="w-6 h-6 rounded-full bg-primary flex items-center justify-center hover:bg-primary/80">
-                        <Plus className="h-3 w-3 text-primary-foreground" />
-                      </button>
-                    </div>
-                    <p className="text-sm font-bold text-primary shrink-0 w-20 text-right">
-                      ${(item.product.price * item.quantity).toLocaleString("es-AR")}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {cart.length > 0 && (

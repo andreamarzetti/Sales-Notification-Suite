@@ -19,6 +19,7 @@ function mapConfig(biz: any) {
     sector: biz.sector,
     plan: biz.plan,
     status: biz.status,
+    trialEndsAt: biz.trialEndsAt ? biz.trialEndsAt.toISOString() : null,
     slug: biz.slug,
     whatsappNumber: biz.whatsappNumber,
     shippingCost: biz.shippingCost ? parseFloat(biz.shippingCost) : null,
@@ -33,6 +34,14 @@ function mapConfig(biz: any) {
     razonSocial: biz.razonSocial ?? null,
     ivaCondition: biz.ivaCondition ?? null,
     fiscalAddress: biz.fiscalAddress ?? null,
+    logoUrl: biz.logoUrl ?? null,
+    bannerUrl: biz.bannerUrl ?? null,
+    accentColor: biz.accentColor ?? "#00d488",
+    instagram: biz.instagram ?? null,
+    facebook: biz.facebook ?? null,
+    tiktok: biz.tiktok ?? null,
+    website: biz.website ?? null,
+    storeDescription: biz.storeDescription ?? null,
   };
 }
 
@@ -57,6 +66,7 @@ router.patch("/me/business", requireAuth, async (req, res) => {
     const {
       slug, whatsappNumber, shippingCost, cashDiscount, bankAlias, bankHolder, mpAccessToken,
       notifEnabled, notifChannel, notifEmail, cuit, razonSocial, ivaCondition, fiscalAddress,
+      logoUrl, bannerUrl, accentColor, instagram, facebook, tiktok, website, storeDescription,
     } = req.body;
 
     const update: Record<string, any> = {};
@@ -74,6 +84,14 @@ router.patch("/me/business", requireAuth, async (req, res) => {
     if (razonSocial !== undefined) update.razonSocial = razonSocial;
     if (ivaCondition !== undefined) update.ivaCondition = ivaCondition;
     if (fiscalAddress !== undefined) update.fiscalAddress = fiscalAddress;
+    if (logoUrl !== undefined) update.logoUrl = logoUrl;
+    if (bannerUrl !== undefined) update.bannerUrl = bannerUrl;
+    if (accentColor !== undefined) update.accentColor = accentColor;
+    if (instagram !== undefined) update.instagram = instagram;
+    if (facebook !== undefined) update.facebook = facebook;
+    if (tiktok !== undefined) update.tiktok = tiktok;
+    if (website !== undefined) update.website = website;
+    if (storeDescription !== undefined) update.storeDescription = storeDescription;
 
     const [updated] = await db.update(businessesTable).set(update).where(eq(businessesTable.id, biz.id)).returning();
     res.json(mapConfig(updated));

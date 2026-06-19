@@ -1,0 +1,113 @@
+PANEL SUPER ADMIN VEKTRA HUB
+
+Necesito agregar un panel exclusivo para mí como propietaria de la plataforma.
+
+Este panel debe estar completamente separado del panel de los clientes.
+
+OBJETIVO
+
+Poder administrar toda la plataforma Vektra Hub desde un único lugar.
+
+FUNCIONES NECESARIAS
+
+CLIENTES
+
+- Ver todos los clientes registrados.
+- Buscar clientes.
+- Filtrar clientes.
+- Ver fecha de registro.
+- Ver fecha de vencimiento.
+- Ver estado de suscripción.
+- Ver plan contratado.
+- Ver dominio asignado.
+- Ver subdominio asignado.
+- Ver cantidad de productos.
+- Ver cantidad de pedidos.
+
+SUSCRIPCIONES
+
+- Ver clientes en prueba gratuita.
+- Ver clientes activos.
+- Ver clientes suspendidos.
+- Ver clientes vencidos.
+- Activar suscripción.
+- Suspender suscripción.
+- Cancelar suscripción.
+- Cambiar plan manualmente.
+- Extender período de prueba.
+
+PLANES
+
+- Administrar planes.
+- Modificar precios.
+- Crear nuevos planes.
+- Editar beneficios de cada plan.
+
+PAGOS
+
+- Ver historial de pagos.
+- Ver pagos pendientes.
+- Ver pagos aprobados.
+- Ver pagos rechazados.
+- Ver facturación mensual de toda la plataforma.
+- Ver ingresos totales.
+
+TIENDAS
+
+- Ver todas las tiendas creadas.
+- Entrar como administrador a una tienda para soporte.
+- Suspender una tienda.
+- Reactivar una tienda.
+- Eliminar una tienda.
+
+DOMINIOS
+
+- Administrar dominios personalizados.
+- Administrar subdominios.
+- Ver estado de configuración de dominios.
+
+ESTADÍSTICAS
+
+Dashboard general con:
+
+- Clientes totales.
+- Clientes activos.
+- Clientes en prueba.
+- Clientes suspendidos.
+- Ingresos mensuales.
+- Ingresos anuales.
+- Cantidad de pedidos procesados.
+- Cantidad de productos publicados.
+- Crecimiento mensual.
+
+CONFIGURACIÓN GLOBAL
+
+Poder modificar desde el panel:
+
+- WhatsApp de Vektra Hub.
+- Email de Vektra Hub.
+- Instagram de Vektra Hub.
+- Logo principal.
+- Colores de marca.
+- Datos de contacto.
+- Redes sociales.
+- Términos y condiciones.
+- Política de privacidad.
+
+SEGURIDAD
+
+- Solo yo puedo acceder a este panel.
+- Debe estar separado completamente de los clientes.
+- Los clientes no deben poder ver información de otros negocios.
+
+IMPORTANTE
+
+No eliminar ninguna funcionalidad existente.
+
+No romper el login.
+
+No romper la base de datos.
+
+No romper las tiendas actuales.
+
+Implementar sobre la arquitectura existente.

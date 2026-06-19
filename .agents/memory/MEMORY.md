@@ -1,2 +1,5 @@
 - [VektraHub entry point](vektrahub-entry-point.md) — main.tsx must import App (not AppLocal) or Clerk's Show throws "not within ClerkProvider".
 - [Responsive sidebar pattern](vektrahub-responsive-sidebar.md) — AppSidebar self-contains mobile state; all app pages need md:ml-60 + pt-20 md:pt-X.
+- [Object storage flow](object-storage.md) — GCS presigned URL upload; objectPath from server starts with /objects/, serve via /api/storage{objectPath} in frontend.
+- [DB branding fields](db-branding.md) — businessesTable has logoUrl, bannerUrl, accentColor, instagram, facebook, tiktok, website, storeDescription, trialEndsAt; all nullable.
+- [Trial countdown](business-status.md) — status enum includes trial; trialEndsAt field drives TrialBanner in Dashboard; cancelled also needs to block app access (see App.tsx Suspended check).

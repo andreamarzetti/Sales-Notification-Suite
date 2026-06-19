@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { TrendingUp, TrendingDown, ShoppingCart, Package, Users, DollarSign, Clock, ArrowRight, Bell } from "lucide-react";
+import { TrendingUp, TrendingDown, ShoppingCart, Package, Users, DollarSign, Clock, ArrowRight, Bell, AlertTriangle, CreditCard, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +46,41 @@ function StatCard({ label, value, sub, icon: Icon, trend, alert }: { label: stri
   );
 }
 
+function TrialBanner({ trialEndsAt }: { trialEndsAt: string | null }) {
+  if (!trialEndsAt) return null;
+  const end = new Date(trialEndsAt);
+  const now = new Date();
+  const daysLeft = Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  if (daysLeft <= 0) return null;
+
+  const isUrgent = daysLeft <= 3;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`mb-6 flex items-center justify-between gap-4 rounded-xl px-5 py-4 border ${isUrgent ? "bg-red-500/10 border-red-500/30" : "bg-yellow-500/10 border-yellow-500/30"}`}
+    >
+      <div className="flex items-center gap-3">
+        <AlertTriangle className={`h-5 w-5 shrink-0 ${isUrgent ? "text-red-400" : "text-yellow-400"}`} />
+        <div>
+          <p className={`text-sm font-semibold ${isUrgent ? "text-red-300" : "text-yellow-300"}`}>
+            {daysLeft === 1 ? "¡Último día de prueba!" : `Tu período de prueba vence en ${daysLeft} días`}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Vence el {end.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}. Suscribite para no perder el acceso.
+          </p>
+        </div>
+      </div>
+      <Link href="/app/facturacion">
+        <Button size="sm" className={`shrink-0 gap-1.5 ${isUrgent ? "bg-red-500 hover:bg-red-600 text-white" : "bg-yellow-500 hover:bg-yellow-600 text-black"}`}>
+          <CreditCard className="h-3.5 w-3.5" />
+          Ver planes
+        </Button>
+      </Link>
+    </motion.div>
+  );
+}
+
 export default function Dashboard() {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
   const { data: recentOrders, isLoading: ordersLoading } = useGetRecentOrders();
@@ -53,30 +88,42 @@ export default function Dashboard() {
   const { data: me } = useGetMe();
 
   const newOrders = stats?.newOrdersCount ?? 0;
+  const businessStatus = (me?.business as any)?.status;
+  const trialEndsAt = (me?.business as any)?.trialEndsAt ?? null;
 
   return (
     <div className="flex min-h-screen bg-background">
       <AppSidebar />
       <main className="md:ml-60 flex-1 p-6 pt-20 md:pt-6 overflow-auto">
         <div className="max-w-5xl mx-auto">
-          <div className="mb-8 flex items-start justify-between">
+          <div className="mb-6 flex items-start justify-between">
             <div>
               <h1 className="text-2xl font-bold">Dashboard</h1>
               <p className="text-muted-foreground text-sm mt-1">
                 {me?.business?.name ?? "Tu negocio"} — Resumen del día
               </p>
             </div>
-            {newOrders > 0 && (
-              <Link href="/app/pedidos">
-                <div className="flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-xl px-4 py-2 cursor-pointer hover:bg-yellow-500/15 transition-colors">
-                  <Bell className="h-4 w-4 text-yellow-400 animate-pulse" />
-                  <span className="text-sm font-semibold text-yellow-400">
-                    {newOrders} pedido{newOrders > 1 ? "s" : ""} nuevo{newOrders > 1 ? "s" : ""}
-                  </span>
-                </div>
-              </Link>
-            )}
+            <div className="flex items-center gap-2">
+              {businessStatus === "trial" && (
+                <Badge className="bg-yellow-500/15 text-yellow-400 border-yellow-500/30 text-xs">
+                  Período de prueba
+                </Badge>
+              )}
+              {newOrders > 0 && (
+                <Link href="/app/pedidos">
+                  <div className="flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-xl px-4 py-2 cursor-pointer hover:bg-yellow-500/15 transition-colors">
+                    <Bell className="h-4 w-4 text-yellow-400 animate-pulse" />
+                    <span className="text-sm font-semibold text-yellow-400">
+                      {newOrders} pedido{newOrders > 1 ? "s" : ""} nuevo{newOrders > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                </Link>
+              )}
+            </div>
           </div>
+
+          {/* Trial countdown banner */}
+          {businessStatus === "trial" && <TrialBanner trialEndsAt={trialEndsAt} />}
 
           {/* Stats */}
           {statsLoading ? (
@@ -113,6 +160,31 @@ export default function Dashboard() {
               />
             </div>
           )}
+
+          {/* Quick actions */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+            {[
+              { label: "Ver tienda", href: (me?.business as any)?.slug ? `/tienda/${(me?.business as any).slug}` : "#", icon: Zap, external: true },
+              { label: "Agregar producto", href: "/app/productos", icon: Package },
+              { label: "Ver pedidos", href: "/app/pedidos", icon: ShoppingCart },
+              { label: "Configurar tienda", href: "/app/mi-tienda", icon: Bell },
+            ].map((action) => (
+              action.external ? (
+                <a key={action.label} href={action.href} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-3 py-2.5 bg-card border border-border rounded-xl text-sm font-medium hover:border-primary/40 hover:bg-primary/5 transition-all">
+                  <action.icon className="h-4 w-4 text-primary" />
+                  {action.label}
+                </a>
+              ) : (
+                <Link key={action.label} href={action.href}>
+                  <div className="flex items-center gap-2 px-3 py-2.5 bg-card border border-border rounded-xl text-sm font-medium hover:border-primary/40 hover:bg-primary/5 transition-all cursor-pointer">
+                    <action.icon className="h-4 w-4 text-primary" />
+                    {action.label}
+                  </div>
+                </Link>
+              )
+            ))}
+          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Recent orders */}
