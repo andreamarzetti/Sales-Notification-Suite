@@ -108,13 +108,14 @@ export default function Home() {
           >
             <Link href="/sign-up">
               <Button size="lg" className="bg-blue-600 text-white hover:bg-blue-700 gap-2 font-bold px-8 shadow-lg shadow-blue-200 text-base">
-                Probar gratis 14 días
+                Crear mi tienda gratis
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <Link href="/demos">
-              <Button size="lg" variant="outline" className="border-slate-200 text-slate-700 hover:bg-slate-50 gap-2 text-base">
-                Ver demos
+              <Button size="lg" variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-400 gap-2 text-base font-semibold">
+                <Zap className="h-4 w-4" />
+                Probar Demo →
               </Button>
             </Link>
           </motion.div>
@@ -123,8 +124,29 @@ export default function Home() {
             initial="hidden" animate="visible" variants={fadeUp} transition={{ duration: 0.5, delay: 0.3 }}
             className="text-xs text-slate-400 mt-4"
           >
-            Sin tarjeta de crédito. Sin contrato. Cancelá cuando quieras.
+            Sin tarjeta de crédito · Sin contrato · Cancelá cuando quieras
           </motion.p>
+
+          {/* Quick demo strip */}
+          <motion.div
+            initial="hidden" animate="visible" variants={fadeUp} transition={{ duration: 0.5, delay: 0.38 }}
+            className="mt-8 flex flex-wrap justify-center gap-2"
+          >
+            <span className="text-xs text-slate-400 w-full text-center mb-1">Probá ahora →</span>
+            {[
+              { label: "Restaurante", emoji: "🍔", href: "/demos/restaurante" },
+              { label: "Ropa", emoji: "👕", href: "/demos/ropa" },
+              { label: "Dietética", emoji: "💊", href: "/demos/dietetica" },
+              { label: "Tecnología", emoji: "💻", href: "/demos/tecnologia" },
+              { label: "Cosmética", emoji: "💄", href: "/demos/cosmetica" },
+            ].map((d) => (
+              <Link key={d.href} href={d.href}>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 rounded-full text-sm text-slate-700 font-medium hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all cursor-pointer shadow-sm">
+                  {d.emoji} {d.label}
+                </span>
+              </Link>
+            ))}
+          </motion.div>
         </div>
 
         {/* Stats */}
